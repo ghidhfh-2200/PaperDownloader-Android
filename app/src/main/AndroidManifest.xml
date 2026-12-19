@@ -16,12 +16,12 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ArticalDownloader">
+        android:theme="@style/Theme.ArticleDownloader">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.ArticalDownloader"
+            android:theme="@style/Theme.ArticleDownloader"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -42,7 +42,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.example.articaldownloader.fileprovider"
+            android:authorities="com.example.articledownloader.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

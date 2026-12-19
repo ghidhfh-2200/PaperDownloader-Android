@@ -23,6 +23,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Artical Downloader"
+rootProject.name = "Article Downloader"
 include(":app")
 include(":webdroid")

@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.articaldownloader"
+    namespace = "com.example.articledownloader"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.articaldownloader"
+        applicationId = "com.example.articledownloader"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
