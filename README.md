@@ -2,8 +2,6 @@
 
 一款 Android 应用：抓取**微信公众号文章**里的试卷/题目图片，经筛选后合成多页 PDF，保存到系统「下载」目录，并支持预览、打印与管理。
 
-> 早期版本曾是「小红书 / 公众号 图片下载器」。目前主流程已聚焦微信公众号文章（试卷）；小红书抓取逻辑（`XhsScraper.kt`）与扫码登录页（`LoginActivity.kt`）仍保留在仓库中，但已不在当前 UI 流程里使用。
-
 ## 功能
 
 - **链接管理**：粘贴公众号文章链接（单篇 / 多篇，每行一个），自动抓取文章标题回显。
@@ -56,23 +54,3 @@ cd /mnt/data2/programming/projects/Android/ArticleDownloader
 2. 点「下载」，等待抓取与图片下载完成。
 3. 在「图片筛选」页勾选要保留的图片（默认已按尺寸过滤），点「生成PDF」。
 4. 到「下载历史」里打开 / 打印 / 重命名 / 删除生成的 PDF。
-
-## 与早期 Python 版的对应关系
-
-项目最初由 Python 版 [Scrapling](/mnt/data2/programming/projects/Python/Scrapling) 移植而来，主要对应关系保留如下：
-
-| Python (Scrapling) | Android (本仓库) |
-|---|---|
-| `wechat.py` fetch_article | `scraper/WechatScraper.kt` |
-| `test.py`（小红书） | `scraper/XhsScraper.kt`（已不在主流程） |
-| `curl_cffi` 图片下载 | `scraper/ImageDownloader.kt`（OkHttp） |
-| Pillow `build_pdf` | `scraper/PdfBuilder.kt` |
-| 目录分配 / manifest | `scraper/Storage.kt`、`scraper/UrlUtil.kt` |
-| `gui.py` | `ui/HomeScreen.kt`、`ui/GalleryScreen.kt`、`ui/HistoryScreen.kt`、`ui/DownloadViewModel.kt` 等 |
-
-## 已知限制 / 后续
-
-- `minSdk 26`（WebDroid 要求，Android 8.0+）。
-- 下载在 `ViewModel` 协程中运行；批量下载如需后台保活，建议后续包一层 `ForegroundService`（WebDroid 文档建议长时间会话绑定前台服务）。
-- AVIF 图片解码依赖 Android 12+，旧设备会跳过 AVIF（公众号图片以 WebP/JPEG 为主，影响小）。
-- 公众号图片 CDN 用 OkHttp 直连（正常 TLS 指纹）；若 CDN 加强反爬，可改为经 WebDroid 页面内 `fetch` 获取字节。
