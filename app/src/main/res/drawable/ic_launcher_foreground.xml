@@ -1,32 +1,32 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="192"
-    android:viewportHeight="192">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
     
-    <!-- 纸张主体 -->
+    <!-- 纸张主体（更小） -->
     <path
         android:fillColor="#FAF0DC"
         android:strokeColor="#2C2C2C"
-        android:strokeWidth="3.5"
-        android:pathData="M41,24h110c3.31,0 6,2.69 6,6v139c0,3.31 -2.69,6 -6,6h-110c-3.31,0 -6,-2.69 -6,-6v-139c0,-3.31 2.69,-6 6,-6z"/>
+        android:strokeWidth="2"
+        android:pathData="M32,24h44c1.5,0 2.5,1 2.5,2.5v55c0,1.5 -1,2.5 -2.5,2.5h-44c-1.5,0 -2.5,-1 -2.5,-2.5v-55c0,-1.5 1,-2.5 2.5,-2.5z"/>
     
     <!-- 纸张横线 -->
     <path
         android:strokeColor="#2C2C2C"
-        android:strokeWidth="2"
+        android:strokeWidth="1"
         android:strokeAlpha="0.4"
-        android:pathData="M51,44h90 M51,59h90 M51,74h90 M51,89h90 M51,104h90 M51,119h90 M51,134h90 M51,149h90"/>
+        android:pathData="M36,32h36 M36,38h36 M36,44h36 M36,50h36 M36,56h36 M36,62h36 M36,68h36 M36,74h36"/>
     
     <!-- 纸张折角 -->
     <path
         android:fillColor="#E8DCC8"
         android:strokeColor="#2C2C2C"
-        android:strokeWidth="2.5"
-        android:pathData="M141,24l10,0l0,10z"/>
+        android:strokeWidth="1.5"
+        android:pathData="M73,24l6,0l0,6z"/>
     
-    <!-- 下载箭头 -->
+    <!-- 下载箭头（更大更醒目） -->
     <path
         android:fillColor="#2C2C2C"
-        android:pathData="M115,110l0,35l-20,0l25,25l25,-25l-15,0l0,-35z"/>
+        android:pathData="M62,50l0,18l-10,0l13,14l13,-14l-10,0l0,-18z"/>
 </vector>

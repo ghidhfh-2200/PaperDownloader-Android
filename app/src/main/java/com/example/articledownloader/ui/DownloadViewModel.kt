@@ -10,13 +10,15 @@ import androidx.lifecycle.viewModelScope
 import com.example.articledownloader.scraper.DownloadedNote
 import com.example.articledownloader.scraper.Downloader
 import com.example.articledownloader.scraper.ExamSource
-import com.example.articledownloader.scraper.ImageSizeFilter
+import com.example.articledownloader.scraper.ImageColorFilter
+import com.example.articledownloader.scraper.ImageFilter
 import com.example.articledownloader.scraper.LinkItem
 import com.example.articledownloader.scraper.PdfBuilder
 import com.example.articledownloader.scraper.PdfItem
 import com.example.articledownloader.scraper.PdfStorage
 import com.example.articledownloader.scraper.Platform
 import com.example.articledownloader.scraper.TitleFetcher
+import com.example.articledownloader.ui.theme.AppTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,9 +50,15 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var filterBySize by mutableStateOf(true)
         private set
+    var filterByColor by mutableStateOf(true)
+        private set
+    var colorThreshold by mutableStateOf(ImageColorFilter.DEFAULT_COLOR_THRESHOLD)
+        private set
     var multithreaded by mutableStateOf(true)
         private set
     var saveFolder by mutableStateOf("ArticleDownloader")
+        private set
+    var appTheme by mutableStateOf(AppTheme.BLUE)
         private set
     var busy by mutableStateOf(false)
         private set
@@ -162,6 +170,16 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
         filterBySize = !filterBySize
         prefs.edit().putBoolean("filter_by_size", filterBySize).apply()
     }
+    
+    fun toggleFilterByColor() {
+        filterByColor = !filterByColor
+        prefs.edit().putBoolean("filter_by_color", filterByColor).apply()
+    }
+    
+    fun updateColorThreshold(value: Float) {
+        colorThreshold = value
+        prefs.edit().putFloat("color_threshold", value).apply()
+    }
 
     fun toggleMultithreaded() {
         multithreaded = !multithreaded
@@ -174,11 +192,19 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openSettings() { screen = Screen.Settings }
+    
+    fun updateAppTheme(theme: AppTheme) {
+        appTheme = theme
+        prefs.edit().putString("app_theme", theme.name).apply()
+    }
 
     private fun loadSettings() {
         filterBySize = prefs.getBoolean("filter_by_size", true)
+        filterByColor = prefs.getBoolean("filter_by_color", true)
+        colorThreshold = prefs.getFloat("color_threshold", ImageColorFilter.DEFAULT_COLOR_THRESHOLD)
         multithreaded = prefs.getBoolean("multithreaded", true)
         saveFolder = prefs.getString("save_folder", "ArticleDownloader") ?: "ArticleDownloader"
+        appTheme = AppTheme.fromName(prefs.getString("app_theme", AppTheme.BLUE.name) ?: AppTheme.BLUE.name)
     }
 
     fun backHome() { screen = Screen.Home }
@@ -217,7 +243,8 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Downloading
         _log.value = ""
         _status.value = "准备中……"
-        appendLog("[i] 共 ${urls.size} 个链接，尺寸过滤：${if (filterBySize) "开" else "关"}，多线程：${if (multithreaded) "开" else "关"}")
+        appendLog("[i] 共 ${urls.size} 个链接")
+        appendLog("[i] 尺寸过滤：${if (filterBySize) "开" else "关"}，颜色过滤：${if (filterByColor) "开" else "关"}，多线程：${if (multithreaded) "开" else "关"}")
         downloadJob = viewModelScope.launch {
             try {
                 val notes = downloader.downloadImages(
@@ -233,11 +260,13 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
                 selections.value = emptyMap()
                 currentIndex = 0
                 notes.forEach { note ->
-                    selections.value = selections.value + (note.folder.absolutePath to (if (filterBySize) {
-                        ImageSizeFilter.filter(note.files).map { it.absolutePath }.toSet()
-                    } else {
-                        note.files.map { it.absolutePath }.toSet()
-                    }))
+                    val filtered = ImageFilter.filter(
+                        note.files,
+                        filterBySize = filterBySize,
+                        filterByColor = filterByColor,
+                        colorThreshold = colorThreshold
+                    )
+                    selections.value = selections.value + (note.folder.absolutePath to filtered.map { it.absolutePath }.toSet())
                 }
                 selectedPaths = selections.value[notes.firstOrNull()?.folder?.absolutePath] ?: emptySet()
                 if (notes.isNotEmpty()) screen = Screen.Gallery

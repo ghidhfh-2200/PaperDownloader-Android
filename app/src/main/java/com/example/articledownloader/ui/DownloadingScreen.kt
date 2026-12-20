@@ -56,13 +56,22 @@ fun DownloadingScreen(vm: DownloadViewModel) {
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             if (showLog) {
                 if (vm.busy) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        CircularProgressIndicator(Modifier.size(18.dp))
-                        Spacer(Modifier.size(8.dp))
-                        Text(status.ifBlank { "下载中……" })
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            CircularProgressIndicator(Modifier.size(16.dp))
+                            Spacer(Modifier.size(8.dp))
+                            Text("下载中", style = MaterialTheme.typography.bodyMedium)
+                        }
+                        Spacer(Modifier.size(4.dp))
+                        Text(
+                            text = status.ifBlank { "准备中……" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
                 val logText by vm.log.collectAsState()

@@ -148,39 +148,19 @@ fun HomeScreen(vm: DownloadViewModel) {
     }
 
     if (showSourceDialog) {
-        AlertDialog(
-            onDismissRequest = { showSourceDialog = false },
-            title = { Text("选择试卷源") },
-            text = {
-                Column(modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
-                    vm.examSources.forEach { src ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    showSourceDialog = false
-                                    browserLauncher.launch(
-                                        Intent(context, BrowserActivity::class.java).putExtra("url", src.url)
-                                    )
-                                }
-                                .padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = src.name.middleEllipsis(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                maxLines = 1,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    TextButton(onClick = { showSourceDialog = false; vm.openSettings() }) { 
-                        Text("管理试卷源") 
-                    }
-                }
+        SourceSelectionBottomSheet(
+            vm = vm,
+            onSourceSelected = { source ->
+                showSourceDialog = false
+                browserLauncher.launch(
+                    Intent(context, BrowserActivity::class.java).putExtra("url", source.url)
+                )
             },
-            confirmButton = { TextButton(onClick = { showSourceDialog = false }) { Text("关闭") } },
+            onManageClick = {
+                showSourceDialog = false
+                vm.openSettings()
+            },
+            onDismiss = { showSourceDialog = false }
         )
     }
     
@@ -190,6 +170,85 @@ fun HomeScreen(vm: DownloadViewModel) {
             vm = vm,
             onDismiss = { showHistorySheet = false }
         )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SourceSelectionBottomSheet(
+    vm: DownloadViewModel,
+    onSourceSelected: (com.example.articledownloader.scraper.ExamSource) -> Unit,
+    onManageClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "选择试卷源",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = onManageClick) {
+                    Text("管理")
+                }
+            }
+            
+            Spacer(Modifier.height(8.dp))
+            
+            androidx.compose.foundation.lazy.LazyColumn(
+                modifier = Modifier.weight(1f, fill = false)
+            ) {
+                items(vm.examSources, key = { it.url }) { source ->
+                    androidx.compose.material3.Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSourceSelected(source) }
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = source.name,
+                                    style = MaterialTheme.typography.bodyLarge
+                                )
+                                Text(
+                                    text = source.url,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            
+            Spacer(Modifier.height(16.dp))
+        }
     }
 }
 

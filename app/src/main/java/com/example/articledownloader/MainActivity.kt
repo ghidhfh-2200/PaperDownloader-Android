@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val vm = ViewModelProvider(this)[DownloadViewModel::class.java]
         setContent {
-            ArticleDownloaderTheme {
+            ArticleDownloaderTheme(appTheme = vm.appTheme) {
                 when (vm.screen) {
                     is Screen.Home -> HomeScreen(vm)
                     is Screen.Downloading -> DownloadingScreen(vm)
