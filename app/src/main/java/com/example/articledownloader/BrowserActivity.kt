@@ -291,6 +291,11 @@ private fun BrowserScreen(
                         settings.setSupportZoom(true)
                         settings.builtInZoomControls = true
                         settings.displayZoomControls = false
+                        
+                        // 启用缓存（使用新的 API）
+                        settings.cacheMode = android.webkit.WebSettings.LOAD_DEFAULT
+                        settings.domStorageEnabled = true
+                        settings.databaseEnabled = true
 
                         webViewClient = object : WebViewClient() {
                             override fun shouldOverrideUrlLoading(

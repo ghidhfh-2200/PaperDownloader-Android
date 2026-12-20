@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
@@ -42,20 +43,29 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(vm: DownloadViewModel) {
+    val context = LocalContext.current
     var showSourceManagement by remember { mutableStateOf(false) }
     var showSizeFilterInfo by remember { mutableStateOf(false) }
     var showColorFilterInfo by remember { mutableStateOf(false) }
+    var showClearCacheDialog by remember { mutableStateOf(false) }
+    var cacheSize by remember { mutableStateOf("计算中...") }
+    
+    LaunchedEffect(Unit) {
+        cacheSize = calculateCacheSize(context)
+    }
     
     Scaffold(
         topBar = {
@@ -167,6 +177,53 @@ fun SettingsScreen(vm: DownloadViewModel) {
                         onClick = { vm.updateAppTheme(theme) }
                     )
                 }
+            }
+            
+            Spacer(Modifier.height(32.dp))
+            
+            // 缓存管理
+            Text(
+                text = "缓存管理",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(bottom = 12.dp)
+            )
+            
+            OutlinedButton(
+                onClick = { showClearCacheDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("清除缓存")
+                    Text(
+                        text = cacheSize,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            
+            Text(
+                text = "清除浏览器和下载缓存，可加快速度并节省空间",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            
+            if (showClearCacheDialog) {
+                AlertDialog(
+                    onDismissRequest = { showClearCacheDialog = false },
+                    title = { Text("清除缓存") },
+                    text = { Text("确定要清除所有缓存吗？这将删除浏览器缓存和下载的临时文件。") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            clearCache(context)
+                            cacheSize = calculateCacheSize(context)
+                            showClearCacheDialog = false
+                        }) { Text("清除") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showClearCacheDialog = false }) { Text("取消") }
+                    }
+                )
             }
             
             Spacer(Modifier.height(32.dp))
@@ -440,4 +497,40 @@ private fun ThemeColorItem(
             color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+private fun calculateCacheSize(context: android.content.Context): String {
+    return try {
+        val cacheDir = context.cacheDir
+        val totalSize = cacheDir.walkTopDown()
+            .filter { it.isFile }
+            .map { it.length() }
+            .sum()
+        formatSize(totalSize)
+    } catch (e: Exception) {
+        "未知"
+    }
+}
+
+private fun clearCache(context: android.content.Context) {
+    try {
+        // 清除应用缓存
+        context.cacheDir.deleteRecursively()
+        
+        // 清除 WebView 缓存
+        android.webkit.WebView(context).apply {
+            clearCache(true)
+            clearFormData()
+            clearHistory()
+        }
+    } catch (e: Exception) {
+        e.printStackTrace()
+    }
+}
+
+private fun formatSize(bytes: Long): String = when {
+    bytes >= 1_073_741_824 -> "%.2f GB".format(bytes / 1073741824.0)
+    bytes >= 1_048_576 -> "%.2f MB".format(bytes / 1048576.0)
+    bytes >= 1024 -> "%.2f KB".format(bytes / 1024.0)
+    else -> "$bytes B"
 }

@@ -2,6 +2,7 @@ package com.example.articledownloader
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
@@ -19,6 +20,24 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val vm = ViewModelProvider(this)[DownloadViewModel::class.java]
+        
+        // 处理返回键：非主页时返回主页，主页时退出应用
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                when (vm.screen) {
+                    is Screen.Home -> {
+                        // 主页时退出应用
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                    else -> {
+                        // 其他页面返回主页
+                        vm.backHome()
+                    }
+                }
+            }
+        })
+        
         setContent {
             ArticleDownloaderTheme(appTheme = vm.appTheme) {
                 when (vm.screen) {

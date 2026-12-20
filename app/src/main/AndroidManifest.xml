@@ -8,6 +8,7 @@
         android:maxSdkVersion="28" />
 
     <application
+        android:name=".ArticleDownloaderApp"
         android:allowBackup="true"
         android:usesCleartextTraffic="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
