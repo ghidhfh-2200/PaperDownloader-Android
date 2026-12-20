@@ -116,20 +116,20 @@ fun SettingsScreen(vm: DownloadViewModel) {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "过滤灵敏度",
+                            text = "过滤严格度",
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
                         Text(
-                            text = "${(vm.colorThreshold * 100).toInt()}%",
+                            text = "${(100 - vm.colorThreshold * 100).toInt()}%",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
                     Slider(
-                        value = vm.colorThreshold,
-                        onValueChange = { vm.updateColorThreshold(it) },
-                        valueRange = 0.05f..0.30f,
+                        value = 1f - vm.colorThreshold / 0.30f,  // 反转滑块值
+                        onValueChange = { vm.updateColorThreshold((1f - it) * 0.30f) },
+                        valueRange = 0f..1f,
                         steps = 24,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -182,11 +182,20 @@ fun SettingsScreen(vm: DownloadViewModel) {
             Spacer(Modifier.height(32.dp))
             
             // 缓存管理
-            Text(
-                text = "缓存管理",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
+            var showCacheInfo by remember { mutableStateOf(false) }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "缓存管理",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = { showCacheInfo = true }, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Default.Info, contentDescription = "说明", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             
             OutlinedButton(
                 onClick = { showClearCacheDialog = true },
@@ -202,11 +211,16 @@ fun SettingsScreen(vm: DownloadViewModel) {
                 }
             }
             
-            Text(
-                text = "清除浏览器和下载缓存，可加快速度并节省空间",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (showCacheInfo) {
+                AlertDialog(
+                    onDismissRequest = { showCacheInfo = false },
+                    title = { Text("缓存管理") },
+                    text = { Text("清除浏览器和下载缓存，可加快速度并节省空间。\n\n缓存会在浏览和下载时自动积累，重复访问同一页面时会更快。") },
+                    confirmButton = {
+                        TextButton(onClick = { showCacheInfo = false }) { Text("知道了") }
+                    }
+                )
+            }
             
             if (showClearCacheDialog) {
                 AlertDialog(
@@ -275,7 +289,7 @@ fun SettingsScreen(vm: DownloadViewModel) {
         AlertDialog(
             onDismissRequest = { showColorFilterInfo = false },
             title = { Text("颜色过滤") },
-            text = { Text("自动过滤彩色图片，保留黑白试卷图片。\n\n灵敏度：数值越低越严格，越高越宽松。") },
+            text = { Text("自动过滤彩色图片，保留黑白试卷图片。\n\n严格度：数值越高过滤越严格，保留的图片越少。") },
             confirmButton = {
                 TextButton(onClick = { showColorFilterInfo = false }) { Text("知道了") }
             }
