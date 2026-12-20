@@ -31,11 +31,6 @@
         </activity>
 
         <activity
-            android:name=".LoginActivity"
-            android:exported="false"
-            android:label="登录小红书" />
-
-        <activity
             android:name=".BrowserActivity"
             android:exported="false"
             android:label="浏览器" />

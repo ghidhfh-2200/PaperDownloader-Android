@@ -34,8 +34,6 @@ sealed interface Screen {
     data object Home : Screen
     data object Downloading : Screen
     data object Gallery : Screen
-    data object History : Screen
-    data object AddSource : Screen
     data object Settings : Screen
 }
 
@@ -60,10 +58,6 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
         private set
 
     var examSources by mutableStateOf(listOf(defaultSource))
-        private set
-    var addSourceName by mutableStateOf("")
-        private set
-    var addSourceUrl by mutableStateOf("")
         private set
 
     var pendingNotes by mutableStateOf(listOf<DownloadedNote>())
@@ -127,22 +121,21 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---- 试卷源 ----
-    fun updateAddSourceName(t: String) { addSourceName = t }
-    fun updateAddSourceUrl(t: String) { addSourceUrl = t }
-
-    fun openAddSource() {
-        addSourceName = ""
-        addSourceUrl = ""
-        screen = Screen.AddSource
-    }
-
-    fun saveExamSource() {
-        val name = addSourceName.trim()
-        val url = addSourceUrl.trim()
-        if (name.isEmpty() || url.isEmpty()) return
+    fun addExamSource(name: String, url: String) {
         examSources = examSources + ExamSource(name, url)
         persistCustomSources()
-        screen = Screen.Home
+    }
+    
+    fun updateExamSource(oldSource: ExamSource, newName: String, newUrl: String) {
+        examSources = examSources.map { 
+            if (it == oldSource) ExamSource(newName, newUrl) else it 
+        }
+        persistCustomSources()
+    }
+    
+    fun deleteExamSource(source: ExamSource) {
+        examSources = examSources - source
+        persistCustomSources()
     }
 
     private fun loadExamSources() {
@@ -306,11 +299,6 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun openHistory() {
-        refreshHistory()
-        screen = Screen.History
-    }
-
     fun refreshHistory() {
         viewModelScope.launch {
             val items = withContext(Dispatchers.IO) { PdfStorage.queryHistory(getApplication<Application>(), saveFolder) }
@@ -343,7 +331,7 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
         if (pendingNotes.isEmpty()) {
             selectedPaths = emptySet()
             refreshHistory()
-            screen = Screen.History
+            screen = Screen.Home
         } else {
             currentIndex = currentIndex.coerceAtMost(pendingNotes.size - 1)
             selectedPaths = selections.value[pendingNotes[currentIndex].folder.absolutePath] ?: emptySet()
