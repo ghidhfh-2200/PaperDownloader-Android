@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.example.articledownloader.ui.DownloadingScreen
 import com.example.articledownloader.ui.DownloadViewModel
 import com.example.articledownloader.ui.GalleryScreen
+import com.example.articledownloader.ui.HistoryScreen
 import com.example.articledownloader.ui.HomeScreen
 import com.example.articledownloader.ui.Screen
 import com.example.articledownloader.ui.SettingsScreen
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
                     is Screen.Home -> HomeScreen(vm)
                     is Screen.Downloading -> DownloadingScreen(vm)
                     is Screen.Gallery -> GalleryScreen(vm)
+                    is Screen.History -> HistoryScreen(vm)
                     is Screen.Settings -> SettingsScreen(vm)
                 }
             }

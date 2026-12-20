@@ -36,6 +36,7 @@ sealed interface Screen {
     data object Home : Screen
     data object Downloading : Screen
     data object Gallery : Screen
+    data object History : Screen
     data object Settings : Screen
 }
 
@@ -192,6 +193,8 @@ class DownloadViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun openSettings() { screen = Screen.Settings }
+    
+    fun openHistory() { screen = Screen.History }
     
     fun updateAppTheme(theme: AppTheme) {
         appTheme = theme
