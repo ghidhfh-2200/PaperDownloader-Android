@@ -2,47 +2,47 @@ package com.example.articledownloader.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// 主题色定义
+// 主题色定义（更自然的配色方案）
 object ThemeColors {
-    // 蓝色主题（默认）
-    val Blue = Color(0xFF2196F3)
-    val BlueLight = Color(0xFFBBDEFB)
-    val BlueDark = Color(0xFF1976D2)
+    // 蓝色主题
+    val Blue = Color(0xFF1E88E5)
+    val BlueLight = Color(0xFF64B5F6)
+    val BlueDark = Color(0xFF1565C0)
     
     // 绿色主题
-    val Green = Color(0xFF4CAF50)
-    val GreenLight = Color(0xFFC8E6C9)
-    val GreenDark = Color(0xFF388E3C)
+    val Green = Color(0xFF43A047)
+    val GreenLight = Color(0xFF66BB6A)
+    val GreenDark = Color(0xFF2E7D32)
     
     // 紫色主题
-    val Purple = Color(0xFF9C27B0)
-    val PurpleLight = Color(0xFFE1BEE7)
-    val PurpleDark = Color(0xFF7B1FA2)
+    val Purple = Color(0xFF8E24AA)
+    val PurpleLight = Color(0xFFAB47BC)
+    val PurpleDark = Color(0xFF6A1B9A)
     
     // 橙色主题
     val Orange = Color(0xFFFF9800)
-    val OrangeLight = Color(0xFFFFE0B2)
+    val OrangeLight = Color(0xFFFFB74D)
     val OrangeDark = Color(0xFFF57C00)
     
     // 红色主题
-    val Red = Color(0xFFF44336)
-    val RedLight = Color(0xFFFFCDD2)
+    val Red = Color(0xFFEF5350)
+    val RedLight = Color(0xFFE57373)
     val RedDark = Color(0xFFD32F2F)
     
     // 青色主题
-    val Teal = Color(0xFF009688)
-    val TealLight = Color(0xFFB2DFDB)
-    val TealDark = Color(0xFF00796B)
+    val Teal = Color(0xFF26A69A)
+    val TealLight = Color(0xFF4DB6AC)
+    val TealDark = Color(0xFF00897B)
     
     // 粉色主题
-    val Pink = Color(0xFFE91E63)
-    val PinkLight = Color(0xFFF8BBD0)
+    val Pink = Color(0xFFEC407A)
+    val PinkLight = Color(0xFFF06292)
     val PinkDark = Color(0xFFC2185B)
     
     // 琥珀色主题
-    val Amber = Color(0xFFFFC107)
-    val AmberLight = Color(0xFFFFECB3)
-    val AmberDark = Color(0xFFFFA000)
+    val Amber = Color(0xFFFFCA28)
+    val AmberLight = Color(0xFFFFD54F)
+    val AmberDark = Color(0xFFFFB300)
 }
 
 // 主题枚举
